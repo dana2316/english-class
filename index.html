@@ -1,0 +1,471 @@
+<title>나의 영어 교실</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Orbitron:wght@500;700&display=swap">
+<style>
+/* Layout: 올리브 지형 위에 어두운 HUD 패널. 위에 날짜·현재 시각, 가운데 큰 수업 시계, 아래로 시간표·기록. */
+[hidden]{display:none!important}
+:root{
+--bg:#11140e;--panel:#1c211b;--panel2:#272e25;--line:#3b4636;
+--ink:#e9eee0;--mute:#9aa690;--olive:#6d7a3a;
+--hot:#ff7a1a;--hot-ink:#1a0e02;--ex:#4fa8e0;--ok:#8fd14f;--warn:#ff6a4d;
+--bc:var(--line);--ct:var(--ink);
+--hud:"Orbitron","Eurostile","Arial Narrow",sans-serif;
+--body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);
+background-image:radial-gradient(60% 38% at 12% 0%,rgba(109,122,58,.30),transparent 70%),radial-gradient(50% 35% at 100% 32%,rgba(109,122,58,.16),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.015) 0 2px,transparent 2px 9px);
+background-attachment:fixed;color:var(--ink);font:15px/1.6 var(--body);
+padding-block:8px 60px;
+padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.2rem;font-weight:900;letter-spacing:.02em;margin:6px 0 0;color:var(--mute)}
+.now{display:flex;align-items:baseline;justify-content:space-between;gap:2px 16px;flex-wrap:wrap;margin:2px 0 14px}
+.now .d{font-size:1.25rem;font-weight:900}
+.now .t{font:700 clamp(1.7rem,8vw,2.3rem)/1.2 var(--hud);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.panel{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:16px;margin-bottom:14px}
+nav{display:flex;gap:4px;margin-bottom:14px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
+nav button{flex:1;min-width:0;border:0;padding:11px 6px 12px;font-weight:900;font-size:1rem;letter-spacing:.02em;color:#b9c4ad;
+background:linear-gradient(180deg,#39422f 0%,#262d22 55%,#1d231a 100%);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.35);
+clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+nav button[aria-selected="true"]{color:var(--hot-ink);
+background:linear-gradient(180deg,#ffb454 0%,#ff7a1a 55%,#e85d00 100%);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(120,40,0,.55)}
+.board{position:relative;text-align:center;padding:18px 16px 18px}
+.board::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--bc)}
+.board.l{--bc:var(--hot);--ct:#ffc590}
+.board.f{--bc:var(--ex);--ct:#9bd3f7}
+.board.b{--bc:var(--ok);--ct:#c2ec95}
+.timer{display:flex;align-items:center;justify-content:center;gap:12px;background:#0b0d09;box-shadow:inset 0 0 0 1px var(--line);padding:12px 16px;margin:0 auto 12px;max-width:340px;min-height:74px}
+.ic{background:none;border:0;color:var(--mute);padding:4px;line-height:0;flex:none}
+.digits{font:700 clamp(1.7rem,8.5vw,2.7rem)/1 var(--hud);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.digits.txt{font-size:clamp(1rem,4.8vw,1.5rem);letter-spacing:.12em;line-height:1.25}
+.chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 16px;margin-bottom:8px;font-size:.95rem;font-weight:700;text-align:left;color:var(--ct);
+background:color-mix(in srgb,var(--bc) 22%,#0b0d09);
+clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--bc);flex:none}
+.board.on .chip i{box-shadow:0 0 8px var(--bc)}
+.nx{color:var(--mute);font-size:.9rem;min-height:1.5em}
+.bar{height:8px;background:#0b0d09;box-shadow:inset 0 0 0 1px var(--line);margin:10px 0 0}
+.bar i{display:block;height:100%;width:0;background:var(--bc)}
+.study{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.tot{font-size:.9rem;color:var(--mute);margin-bottom:8px}
+.tot b{color:var(--ink);font-size:1.1rem}
+.btn{border:0;color:var(--hot-ink);padding:12px 22px;font-weight:900;margin:2px;
+background:linear-gradient(180deg,#ffb454,#ff7a1a 55%,#e85d00);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(120,40,0,.5);
+clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.btn.ghost,.head button{color:var(--ink);background:linear-gradient(180deg,#3d4733,#272e23);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.35)}
+.btn.stop{color:#fff;background:linear-gradient(180deg,#ff8a6e,#e0402a 55%,#b52a18);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(80,10,0,.5)}
+.btn.wrong{color:var(--warn);background:linear-gradient(180deg,#4a2a24,#32201c);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.35)}
+.btn.big{padding:14px 40px;font-size:1.1rem}
+.btn.sm{padding:6px 14px;font-size:.85rem}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);text-align:left}
+.row:first-child{border-top:0}
+.row>div:first-child{min-width:0}
+.row>div:last-child{text-align:right;flex:none}
+.row.cur{background:rgba(255,122,26,.12);box-shadow:inset 3px 0 0 var(--hot);padding-left:10px}
+.tag{color:var(--mute);font-size:.85rem}
+.miss{color:var(--warn)}
+.hot{color:var(--hot);font-weight:700}
+.banner{background:var(--hot);color:var(--hot-ink);padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:700}
+.banner button{background:var(--hot-ink);color:var(--ink);border:0;padding:8px 12px}
+.blk{display:block;width:100%;text-align:left;background:var(--panel2);color:var(--ink);border:2px solid var(--line);padding:12px 14px;margin-bottom:10px}
+.blk[aria-pressed="true"]{border-color:var(--hot);background:rgba(255,122,26,.14)}
+.blk:disabled{opacity:.4;cursor:not-allowed}
+.blk b{display:block}
+.mode{display:flex;gap:8px;margin-bottom:10px}
+textarea,input[type=text]{width:100%;background:#0b0d09;color:var(--ink);border:1px solid var(--line);padding:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;color:var(--mute);font-size:.8rem}
+.cal button{aspect-ratio:1/1;min-width:0;border:0;background:var(--panel2);color:var(--ink);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;line-height:1.2;box-shadow:inset 0 0 0 1px var(--line)}
+.cal button small{font-size:.66rem;color:var(--mute)}
+.cal button.has{background:rgba(255,122,26,.24)}
+.cal button.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal button.today{font-weight:900;color:var(--hot)}
+.cal .e{visibility:hidden}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.head button{border:0;padding:5px 16px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;max-width:90%;z-index:20;display:none;font-weight:700}
+.egg{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,10,6,.94);padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.egg .panel{max-width:420px;margin:0;text-align:center;padding:28px 22px}
+.egg p{margin:0 0 10px;font-size:1.5rem;font-weight:900;line-height:1.5;text-wrap:balance}
+.egg p.tag{font-size:.85rem;font-weight:400;margin:0}
+@media (prefers-reduced-motion:no-preference){
+.ring{animation:sw .5s 3}
+.board.on .chip i{animation:pl 1.4s ease-in-out infinite}}
+@keyframes sw{0%,100%{transform:rotate(0)}25%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+
+<main>
+<h1><span id="bell">🔔</span> 나의 영어 교실</h1>
+<div class="now"><div class="d" id="dd"></div><div class="t" id="tt">00:00:00</div></div>
+<div id="ban"></div>
+<nav role="tablist">
+<button role="tab" data-t="home" aria-selected="true">오늘 수업</button>
+<button role="tab" data-t="plan" aria-selected="false">시간표 정하기</button>
+<button role="tab" data-t="log" aria-selected="false">수업 기록</button>
+</nav>
+
+<section id="home">
+<div class="board panel" id="board">
+<div class="timer">
+<button class="ic" id="egg" aria-label="스톱워치"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/></svg></button>
+<div class="digits" id="clk">00:00:00</div>
+</div>
+<div class="chip"><i></i><span id="chipt"></span></div>
+<div class="nx" id="nx"></div>
+<div class="bar"><i id="pg"></i></div>
+<div class="study">
+<div class="tot">오늘 공부 <b id="tot">0분</b> <span id="rs"></span></div>
+<div id="ctl"></div>
+<p class="tag" id="hn" hidden style="margin:6px 0 0"></p>
+</div>
+</div>
+<div class="panel"><b>오늘 시간표</b><div id="tl"></div></div>
+<div class="panel">
+<b>알림 설정</b>
+<p class="tag" style="margin:6px 0 10px">종소리와 알림은 이 페이지가 열려 있을 때만 울려요. 페이지를 연 뒤 화면을 한 번 눌러야 소리가 나요. 탭을 닫거나 화면이 꺼지면 울리지 않을 수 있어요.</p>
+<button class="btn sm" id="en">알림·종소리 켜기</button> <button class="btn sm ghost" id="tb">종소리 들어보기</button>
+</div>
+</section>
+
+<section id="plan" hidden>
+<div class="panel">
+<div class="head"><b id="pd">내일 시간표</b><span><button id="p0">오늘</button> <button id="p1">내일</button></span></div>
+<div class="mode"><button class="btn sm" id="m0" aria-pressed="true">기본 시간표</button><button class="btn sm ghost" id="m1" aria-pressed="false">일정 있는 날</button></div>
+<p class="tag" id="hint" style="margin:0 0 12px"></p>
+<div id="nw" hidden style="margin-bottom:12px"><label class="tag" for="nt">그날의 일정 (무슨 일이 있나요?)</label><textarea id="nt" rows="2" style="margin-top:4px"></textarea></div>
+<div id="blks"></div>
+<button class="btn" id="sv" style="margin-top:6px">시간표 저장</button>
+<p class="tag" id="sm"></p>
+</div>
+</section>
+
+<section id="log" hidden>
+<div class="panel">
+<div class="head"><button id="pm" aria-label="이전 달">◀</button><b id="mt"></b><button id="nm" aria-label="다음 달">▶</button></div>
+<div class="cal" id="cal"></div>
+</div>
+<div class="panel" id="dt"><span class="tag">날짜를 누르면 그날 기록이 보여요.</span></div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="egg" id="eggo" hidden role="dialog" aria-label="응원 메시지">
+<div class="panel"><p>학교가듯이 공부하기. 아무생각없이 공부하기. 💫</p><p class="tag">화면을 누르면 닫혀요</p></div>
+</div>
+
+<script>
+(function(){
+var BREAK=5,WRONG="시작을 잘못 눌러서";
+var BLOCKS=[
+{id:"A",s:"10:30",e:"12:30",dur:120,lis:80,br:[30,60,80]},
+{id:"B",s:"13:00",e:"16:00",dur:180,lis:120,br:[30,60,90,120,150]},
+{id:"C",s:"15:00",e:"18:00",dur:180,lis:120,br:[30,60,90,120,150]},
+{id:"D",s:"18:30",e:"19:30",dur:60,lis:40,br:[40]},
+{id:"F1",s:"10:30",e:"11:30",dur:60,lis:40,br:[40]},
+{id:"F2",s:"14:30",e:"15:30",dur:60,lis:40,br:[40]},
+{id:"F3",s:"15:30",e:"16:30",dur:60,lis:40,br:[40]},
+{id:"F4",s:"16:30",e:"17:30",dur:60,lis:40,br:[40]},
+{id:"F5",s:"17:30",e:"18:30",dur:60,lis:40,br:[40]},
+{id:"F6",s:"18:30",e:"19:30",dur:60,lis:40,br:[40]}];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var notes=ld("notes",{}),plans=ld("plans",{}),runs=ld("runs",{}),run=ld("run",null),fired=ld("fired",{});
+var audio=null,wake=null;
+
+function p2(n){return String(n).padStart(2,"0")}
+function ds(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function hm(s,date){var p=s.split(":");var d=new Date(date);d.setHours(+p[0],+p[1],0,0);return d}
+function hm5(ms){return new Date(ms).toTimeString().slice(0,5)}
+function hms(ms){ms=Math.max(0,Math.ceil(ms/1000));return p2(Math.floor(ms/3600))+":"+p2(Math.floor(ms%3600/60))+":"+p2(ms%60)}
+function fmtMin(m){if(m<60)return m+"분";var h=Math.floor(m/60),r=m%60;return h+"시간"+(r?" "+r+"분":"")}
+function blk(id){return BLOCKS.filter(function(b){return b.id===id})[0]}
+function label(b){return b.s+" – "+b.e+" ("+b.dur/60+"시간)"}
+function split(b){return b.lis+"분 듣기 + "+(b.dur-b.lis)+"분 자유 학습"}
+
+function segs(b){
+var out=[],t=0;
+b.br.forEach(function(x){
+if(x>t)out.push({a:t,z:x,k:t<b.lis?"듣기":"자유 학습 (라이팅·리딩)"});
+out.push({a:x,z:x+BREAK,k:"쉬는 시간",brk:true});t=x+BREAK});
+if(t<b.dur)out.push({a:t,z:b.dur,k:t<b.lis?"듣기":"자유 학습 (라이팅·리딩)"});
+return out}
+
+/* 오늘 정해진 수업: 지금 진행 중인 것, 다음 것 */
+function sched(now){
+var bl=(plans[ds(now)]||[]).map(blk).filter(Boolean),cur=null,next=null;
+for(var i=0;i<bl.length;i++){
+var st=hm(bl[i].s,now),en=hm(bl[i].e,now);
+if(now>=st&&now<en){cur=bl[i];break}
+if(now<st&&!next)next=bl[i]}
+return {bl:bl,cur:cur,next:next}}
+
+/* 공부 기록: runs[날짜]=[{s,e,r}] (밀리초 시각, 멈춘 이유), run=지금 진행 중인 공부 */
+function dayMs(k){
+var m=0;(runs[k]||[]).forEach(function(r){m+=r.e-r.s});
+if(run&&ds(new Date(run.s))===k)m+=(run.stop||Date.now())-run.s;
+return m}
+function dayMin(k){return Math.round(dayMs(k)/60000)}
+function studyIn(b,now){
+var bs=hm(b.s,now).getTime(),be=hm(b.e,now).getTime(),t=ds(now),m=0;
+(runs[t]||[]).forEach(function(r){m+=Math.max(0,Math.min(r.e,be)-Math.max(r.s,bs))});
+if(run&&ds(new Date(run.s))===t){var e=run.stop||Date.now();m+=Math.max(0,Math.min(e,be)-Math.max(run.s,bs))}
+return Math.round(m/60000)}
+function relWake(){try{if(wake)wake.release()}catch(e){}wake=null}
+function autoClose(now){
+if(!run)return;
+var d=ds(new Date(run.s));if(d===ds(now))return;
+var e=run.stop||new Date(run.s).setHours(23,59,59,999);
+(runs[d]=runs[d]||[]).push({s:run.s,e:e,r:"자동 종료 (날짜가 바뀜)"});
+sv("runs",runs);run=null;sv("run",null);relWake()}
+
+/* bell: <audio>로 먼저 재생(아이폰 무음 스위치 영향이 적음), 안 되면 Web Audio */
+var bellEl=null,primed=false;
+function makeBell(){
+var sr=22050,N=Math.floor(sr*2.6),buf=new ArrayBuffer(44+N*2),dv=new DataView(buf);
+var parts=[[660,.5,1.6],[1320,.25,1.0],[1980,.12,.7],[1820,.08,.5]];
+function w(o,s){for(var j=0;j<s.length;j++)dv.setUint8(o+j,s.charCodeAt(j))}
+w(0,"RIFF");dv.setUint32(4,36+N*2,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,N*2,true);
+for(var i=0;i<N;i++){
+var t=i/sr,v=0;
+for(var q=0;q<parts.length;q++)v+=parts[q][1]*Math.exp(-3*t/parts[q][2])*Math.sin(2*Math.PI*parts[q][0]*t);
+v*=Math.min(1,t/.005)*.9;
+dv.setInt16(44+i*2,Math.max(-1,Math.min(1,v))*32767,true)}
+var u8=new Uint8Array(buf),s="";
+for(var k=0;k<u8.length;k+=8192)s+=String.fromCharCode.apply(null,u8.subarray(k,k+8192));
+return "data:audio/wav;base64,"+btoa(s)}
+function ensureEl(){
+if(!bellEl){try{bellEl=new Audio(makeBell());bellEl.preload="auto"}catch(e){bellEl=null}}
+return bellEl}
+function webStrike(n,gap){
+try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+function go(){
+for(var i=0;i<n;i++){
+var t0=audio.currentTime+.05+i*gap;
+[[660,.5],[1320,.25],[1980,.12]].forEach(function(p){
+var o=audio.createOscillator(),g=audio.createGain();
+o.type="sine";o.frequency.value=p[0];
+g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(p[1],t0+.01);
+g.gain.exponentialRampToValueAtTime(.001,t0+2.2);
+o.connect(g);g.connect(audio.destination);o.start(t0);o.stop(t0+2.3)})}}
+if(audio.state==="suspended"){audio.resume().then(go).catch(function(){})}else go()}
+function strike(n,gap){
+gap=gap||.9;
+var el=ensureEl();
+if(el){
+for(var i=0;i<n;i++)(function(d){
+setTimeout(function(){
+try{el.muted=false;el.currentTime=0;var p=el.play();
+if(p&&p.catch)p.catch(function(){if(d===0)webStrike(n,gap)})}catch(e){if(d===0)webStrike(n,gap)}},d*gap*1000)})(i)
+}else webStrike(n,gap);
+var b=$("bell");b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring")}
+function unlock(){
+try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}
+var el=ensureEl();
+if(el&&!primed){primed=true;el.muted=true;
+var p=el.play();
+if(p&&p.then)p.then(function(){el.pause();el.currentTime=0;el.muted=false}).catch(function(){el.muted=false;primed=false})}}
+function ring(n){primed=true;strike(n)}
+document.addEventListener("click",unlock);
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},6000)}
+function alertUser(title,body,n){
+strike(n||1);toast(title+(body?" – "+body:""));
+document.title=title+" | 나의 영어 교실";
+try{if("Notification" in window&&Notification.permission==="granted")new Notification(title,{body:body||""})}catch(e){}}
+
+var SND="종소리가 안 들리면 폰 무음 스위치와 미디어 볼륨을 확인해 주세요.";
+$("en").onclick=function(){
+ring(1);
+var done=function(m){toast(m+" "+SND)};
+try{if("Notification" in window)Notification.requestPermission().then(function(p){done(p==="granted"?"알림이 켜졌어요.":"브라우저 알림은 막혀 있어요. 화면 알림과 종소리는 계속 나와요.")}).catch(function(){done("종소리를 울렸어요.")});else done("종소리를 울렸어요.")}
+catch(e){done("종소리를 울렸어요.")}};
+$("tb").onclick=function(){ring(2);toast("종소리를 울렸어요. "+SND)};
+
+/* easter egg: 스톱워치 아이콘 3번 */
+var eggN=0,eggT;
+$("egg").onclick=function(){
+eggN++;clearTimeout(eggT);eggT=setTimeout(function(){eggN=0},1500);
+if(eggN>=3){eggN=0;$("eggo").hidden=false;ring(1)}};
+$("eggo").onclick=function(){$("eggo").hidden=true};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("eggo").hidden=true});
+
+/* tabs */
+function tab(n){
+["home","plan","log"].forEach(function(x){$(x).hidden=x!==n});
+document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===n)});
+if(n==="plan")drawPlan();if(n==="log")drawCal();if(n==="home")drawHome()}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
+
+/* plan */
+var planDate=ds(addDays(new Date(),1)),pick=[],free=false;
+function drawPlan(){
+pick=(plans[planDate]||[]).slice();if(pick.length)free=pick[0].charAt(0)==="F";$("nt").value=notes[planDate]||"";if(notes[planDate])free=true;
+$("pd").textContent=(planDate===ds(new Date())?"오늘":"내일")+" 시간표 ("+planDate+")";
+renderBlks()}
+function overlap(a,b){return hm(a.s,0)<hm(b.e,0)&&hm(b.s,0)<hm(a.e,0)}
+function renderBlks(){
+var h="";
+BLOCKS.forEach(function(b){if((b.id.charAt(0)==="F")!==free)return;
+var on=pick.indexOf(b.id)>-1;
+var blocked=!on&&((!free&&pick.length>=2)||pick.some(function(p){return overlap(blk(p),b)}));
+h+='<button class="blk" data-id="'+b.id+'" aria-pressed="'+on+'"'+(blocked?" disabled":"")+'><b>'+label(b)+'</b><span class="tag">'+split(b)+'</span></button>'});
+$("blks").innerHTML=h;
+$("m0").setAttribute("aria-pressed",!free);$("m1").setAttribute("aria-pressed",free);
+$("m0").className="btn sm"+(free?" ghost":"");$("m1").className="btn sm"+(free?"":" ghost");
+$("nw").hidden=!free;
+$("hint").textContent=free?"일정이 있는 날용이에요. 1시간 단위(40분 듣기 + 20분 자유 학습)로, 시간이 되는 만큼 고르세요.":"시간이 되는 블록을 1~2개 골라 주세요. 겹치는 시간은 같이 고를 수 없어요.";
+$("blks").querySelectorAll(".blk").forEach(function(el){el.onclick=function(){
+var i=pick.indexOf(el.dataset.id);
+if(i>-1)pick.splice(i,1);else pick.push(el.dataset.id);
+renderBlks()}})}
+$("m0").onclick=function(){free=false;pick=[];renderBlks()};
+$("m1").onclick=function(){free=true;pick=[];renderBlks()};
+$("p0").onclick=function(){planDate=ds(new Date());drawPlan()};
+$("p1").onclick=function(){planDate=ds(addDays(new Date(),1));drawPlan()};
+$("sv").onclick=function(){
+pick.sort(function(a,b){return blk(a).s<blk(b).s?-1:1});
+plans[planDate]=pick.slice();sv("plans",plans);
+notes[planDate]=free?$("nt").value.trim():"";sv("notes",notes);
+$("sm").textContent=pick.length?"저장했어요. 수업 "+pick.length+"개":"수업 없음으로 저장했어요.";
+drawBanner();drawHome()};
+
+function drawBanner(){
+var now=new Date(),tm=ds(addDays(now,1));
+$("ban").innerHTML="";
+if(now.getHours()>=22&&!(tm in plans)){
+$("ban").innerHTML='<div class="banner"><span>밤 10시예요. 내일 시간표를 정해 볼까요?</span><button id="gp">정하러 가기</button></div>';
+$("gp").onclick=function(){planDate=tm;tab("plan")}}}
+
+/* 공부 타이머 (시작 / 멈춤) */
+function startRun(){
+unlock();run={s:Date.now()};sv("run",run);
+try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w}).catch(function(){})}catch(e){}
+tick(true);drawTL()}
+function renderCtl(mode){
+var c=$("ctl");c.dataset.m=mode;
+if(mode==="on"){
+c.innerHTML='<button class="btn big stop" id="stp">멈추기 (Stop)</button>';
+$("stp").onclick=function(){run.stop=Date.now();sv("run",run);tick(true)};
+return}
+if(mode==="form"){
+c.innerHTML='<div style="text-align:left"><div style="margin-bottom:8px;font-weight:700">멈춘 이유가 뭐예요?</div><div id="chp" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div><input type="text" id="rsn" maxlength="60" placeholder="직접 적기" style="margin-bottom:6px"><p id="wh" class="tag" hidden style="margin:0 0 8px">저장하면 이번 시작부터 멈출 때까지의 시간은 기록되지 않아요.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="rsv">멈춤 저장</button><button class="btn ghost" id="rcn">실수예요, 계속</button></div></div>';
+function hint(){$("wh").hidden=$("rsn").value.trim()!==WRONG}
+["엄마가 불러서","전화 와서","화장실·물","쉬는 시간이라서",WRONG].forEach(function(t){
+var bt=document.createElement("button");bt.className="btn sm "+(t===WRONG?"wrong":"ghost");bt.textContent=t;
+bt.onclick=function(){$("rsn").value=t;hint();$("rsn").focus()};$("chp").appendChild(bt)});
+$("rsn").oninput=hint;
+$("rsv").onclick=function(){
+var v=$("rsn").value.trim()||"이유 없음";
+if(v===WRONG){run=null;sv("run",null);relWake();toast("이번 시작은 취소했어요. 기록하지 않았어요.");tick(true);drawTL();return}
+var d=ds(new Date(run.s));
+(runs[d]=runs[d]||[]).push({s:run.s,e:run.stop,r:v});
+sv("runs",runs);run=null;sv("run",null);relWake();tick(true);drawTL()};
+$("rcn").onclick=function(){delete run.stop;sv("run",run);tick(true)};
+return}
+c.innerHTML='<button class="btn big" id="go">'+(mode==="offr"?"다시 시작 (Restart)":"공부 시작")+'</button>';
+$("go").onclick=startRun}
+
+function drawTL(){
+var now=new Date(),t=ds(now),h="",sc=sched(now);
+if(notes[t])h+='<p class="tag" style="margin:6px 0 10px">오늘 일정: '+esc(notes[t])+'</p>';
+if(!sc.bl.length)h+='<p class="tag">오늘 정해진 수업이 없어요. "시간표 정하기"에서 골라 보세요.</p>';
+sc.bl.forEach(function(b){
+var st=now<hm(b.s,now)?"대기":now<hm(b.e,now)?"수업 중":"끝";
+var cur=sc.cur&&sc.cur.id===b.id;
+h+='<div class="row'+(cur?" cur":"")+'"><div><b>'+label(b)+'</b><div class="tag">'+split(b)+'</div></div><div><span class="'+(cur?"hot":"tag")+'">'+st+'</span>'+(st==="대기"?"":'<div class="tag">공부 '+studyIn(b,now)+'분</div>')+'</div></div>'});
+$("tl").innerHTML=h}
+
+function drawHome(){drawTL();tick(true)}
+
+function tick(force){
+var now=new Date(),t=ds(now);
+autoClose(now);
+$("dd").textContent=now.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+$("tt").textContent=now.toTimeString().slice(0,8);
+var sc=sched(now),b=sc.cur,cls="",txt=false,dg,chip,nx,pg=0;
+if(b){
+var st=hm(b.s,now),el=(now-st)/1000,S=segs(b),i=S.length-1,k;
+for(k=0;k<S.length;k++)if(el>=S[k].a*60&&el<S[k].z*60){i=k;break}
+var s=S[i],nxs=S[i+1];
+cls=s.brk?"b":(s.k.indexOf("듣기")===0?"l":"f");
+dg=hms((s.z*60-el)*1000);
+chip=s.k+" · "+b.s+" – "+b.e;
+nx=nxs?"다음: "+nxs.k+" ("+Math.round(nxs.z-nxs.a)+"분)":"이번이 마지막 구간이에요";
+pg=Math.min(100,el/(b.dur*60)*100);
+var key=t+b.id+"s"+i;
+if(!fired[key]){
+fired[key]=1;sv("fired",fired);
+if(now.getTime()-(st.getTime()+s.a*60000)<90000){
+if(i===0)alertUser("수업 시작",label(b),2);
+else if(s.brk)alertUser("쉬는 시간","5분 쉬어요",1);
+else alertUser(s.k+" 시작","",2)}}
+}else{
+txt=true;
+var nb=sc.next;
+dg=nb?"BEFORE CLASS":(sc.bl.length?"AFTER CLASS":"NO CLASS");
+chip=nb?"다음 수업 "+nb.s+" – "+nb.e+" · "+hms(hm(nb.s,now)-now)+" 뒤":(sc.bl.length?"오늘 수업이 모두 끝났어요":"오늘은 정해진 수업이 없어요");
+nx=nb?split(nb):""}
+$("clk").textContent=dg;$("clk").className="digits"+(txt?" txt":"");
+$("chipt").textContent=chip;$("nx").textContent=nx;$("pg").style.width=pg+"%";
+$("board").className="board panel"+(cls?" "+cls+" on":"");
+/* 수업 5분 전 / 수업 끝 종 */
+sc.bl.forEach(function(x){
+var xs=hm(x.s,now),xe=hm(x.e,now),d=xs-now,kp=t+x.id+"pre",ke=t+x.id+"end";
+if(d<=300000&&d>240000&&!fired[kp]){fired[kp]=1;sv("fired",fired);alertUser("5분 뒤 수업",label(x),1)}
+if(now>=xe&&now-xe<90000&&!fired[ke]){fired[ke]=1;sv("fired",fired);alertUser("수업 끝!","수고했어요. 오늘도 한 걸음 더.",3)}});
+/* 공부 타이머 영역 */
+$("tot").textContent=fmtMin(dayMin(t));
+$("rs").textContent=run?(run.stop?"· 멈춤":"· ● 공부 중 "+Math.floor((now-run.s)/60000)+"분째"):"";
+$("hn").hidden=!(b&&!run);
+if(!$("hn").hidden)$("hn").textContent="수업 시간이에요. 공부를 시작하면 기록돼요.";
+var mode=run?(run.stop?"form":"on"):((runs[t]||[]).length?"offr":"offs");
+if(mode!==$("ctl").dataset.m||(force&&mode!=="form"))renderCtl(mode);
+/* 22:00 planning bell */
+var tm=ds(addDays(now,1)),kp2=t+"plan";
+if(now.getHours()>=22&&!(tm in plans)&&!fired[kp2]){fired[kp2]=1;sv("fired",fired);alertUser("시간표 정할 시간","내일 수업 시간을 골라 주세요",2);drawBanner()}}
+
+/* calendar */
+var cm=new Date();cm.setDate(1);var selDay=null;
+function drawCal(){
+var y=cm.getFullYear(),m=cm.getMonth();
+$("mt").textContent=y+"년 "+(m+1)+"월";
+var h="";"일월화수목금토".split("").forEach(function(c){h+='<div class="h">'+c+"</div>"});
+var first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+for(var i=0;i<first;i++)h+='<button class="e" tabindex="-1" aria-hidden="true"></button>';
+for(var d=1;d<=n;d++){
+var k=y+"-"+p2(m+1)+"-"+p2(d);
+var tot=dayMin(k);
+var cls=(tot?"has ":"")+(k===selDay?"sel ":"")+(k===ds(new Date())?"today":"");
+h+='<button data-k="'+k+'" class="'+cls+'">'+d+(tot?"<small>"+tot+"분</small>":"")+"</button>"}
+$("cal").innerHTML=h;
+$("cal").querySelectorAll("button[data-k]").forEach(function(b){b.onclick=function(){selDay=b.dataset.k;drawCal();drawDay()}})}
+function drawDay(){
+var R=(runs[selDay]||[]).slice();
+if(run&&ds(new Date(run.s))===selDay)R.push({s:run.s,e:run.stop||Date.now(),r:run.stop?"멈춤 (이유 입력 전)":"공부 중"});
+var N=notes[selDay]?'<p class="tag" style="margin:6px 0 0">일정: '+esc(notes[selDay])+'</p>':"";
+var P=(plans[selDay]||[]).map(blk).filter(Boolean).map(function(b){return b.s+" – "+b.e}).join(", ");
+var PL=P?'<p class="tag" style="margin:6px 0 0">정해진 수업: '+P+'</p>':"";
+if(!R.length){$("dt").innerHTML='<b>'+selDay+'</b><p class="tag" style="margin:6px 0 0">이날은 공부 기록이 없어요.</p>'+PL+N;return}
+var h='<b>'+selDay+" · 총 "+fmtMin(dayMin(selDay))+" 공부</b>"+PL+N;
+R.forEach(function(r){
+h+='<div class="row"><div>'+hm5(r.s)+" – "+hm5(r.e)+'<div class="tag">'+esc(r.r||"")+"</div></div><div>"+Math.round((r.e-r.s)/60000)+"분</div></div>"});
+$("dt").innerHTML=h}
+$("pm").onclick=function(){cm.setMonth(cm.getMonth()-1);drawCal()};
+$("nm").onclick=function(){cm.setMonth(cm.getMonth()+1);drawCal()};
+
+try{localStorage.removeItem("sess")}catch(e){}
+drawBanner();drawHome();
+setInterval(function(){tick(false);if(new Date().getSeconds()%20===0)drawTL()},500);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)document.title="나의 영어 교실"});
+})();
+</script>
